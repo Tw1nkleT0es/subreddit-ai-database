@@ -40,7 +40,7 @@
     }
     button#searchBtn { 
       padding: 12px 24px; 
-      background-color: #0079D3; /* Reddit Blue */
+      background-color: #0079D3;
       color: white; 
       border: none; 
       border-radius: 999px; 
@@ -54,7 +54,7 @@
 
     /* Scanning Area Styles */
     #status-area {
-      display: none; /* Hidden initially */
+      display: none; 
       margin-top: 20px;
       text-align: left;
       border-top: 1px solid #edeff1;
@@ -62,7 +62,7 @@
     }
     .loader {
       border: 4px solid #f3f3f3;
-      border-top: 4px solid #ff4500; /* Reddit Orange */
+      border-top: 4px solid #ff4500;
       border-radius: 50%;
       width: 30px;
       height: 30px;
@@ -73,19 +73,21 @@
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
-    .status-line {
+    #terminal-output {
       font-family: monospace;
       font-size: 13px;
-      color: #555;
-      margin: 5px 0;
-      opacity: 0;
-      transition: opacity 0.3s;
+      color: #333;
+      background: #fcfcfc;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #eee;
+      min-height: 20px;
     }
-    .status-line.visible { opacity: 1; }
+    .status-line { margin: 6px 0; }
     .status-critical { color: #d93025; font-weight: bold; }
     .status-warning { color: #f29900; }
     .status-success { color: #1e7e34; }
-
+    .status-large { font-size: 15px; text-align: center; margin-top: 15px; }
   </style>
 </head>
 <body>
@@ -100,3 +102,89 @@
       <div id="input-area">
         <input type="text" id="username" placeholder="Reddit username..." autocomplete="off">
         <br>
+        <button id="searchBtn" onclick="startScan()">Analyze Account</button>
+      </div>
+
+      <div id="status-area">
+        <div class="loader" id="loader"></div>
+        <div id="terminal-output"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function startScan() {
+      const usernameInput = document.getElementById("username");
+      let user = usernameInput.value.trim();
+      
+      if (user === "") {
+        alert("Error: Please input a valid username to query the database.");
+        return;
+      }
+
+      // Sanitize input to prevent weird formatting issues
+      user = user.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      // Lock the UI
+      document.getElementById("searchBtn").disabled = true;
+      document.getElementById("searchBtn").innerText = "Processing...";
+      usernameInput.disabled = true;
+
+      // Swap views
+      setTimeout(() => {
+        document.getElementById("input-area").style.display = 'none';
+        document.getElementById("status-area").style.display = 'block';
+        
+        // Start the terminal sequence
+        runTerminal(user);
+      }, 800);
+    }
+
+    function runTerminal(user) {
+      // The exact sequence of events and their delays (in milliseconds)
+      const sequence = [
+        { text: "Initializing connection to Subreddit Neural Network...", delay: 500, cssClass: "" },
+        { text: "[SUCCESS] Handshake accepted. (API Key: MOD_BETA_99)", delay: 1000, cssClass: "status-success" },
+        { text: "Querying database for user: u/" + user, delay: 800, cssClass: "status-success" },
+        { text: "Retrieving comment history (Past 12 months)...", delay: 1500, cssClass: "" },
+        { text: "Applying NLP Sentiment Analysis model...", delay: 1200, cssClass: "" },
+        { text: ">> [WARNING] Analyzing negotiation patterns... high variance detected.", delay: 1500, cssClass: "status-warning" },
+        { text: "Cross-referencing against known lowballing metrics...", delay: 1200, cssClass: "" },
+        { text: ">> [CRITICAL] Negative behavior cluster found in Rule compliance.", delay: 1000, cssClass: "status-critical" },
+        { text: "Calculating final Toxicity Score...", delay: 1500, cssClass: "" },
+        { text: "** VERDICT: HIGH RISK DETECTED **", delay: 1000, cssClass: "status-critical status-large" },
+        { text: "GENERATING BAN NOTICE...", delay: 1500, cssClass: "status-critical status-large" }
+      ];
+
+      const terminal = document.getElementById("terminal-output");
+      let step = 0;
+
+      function printNextLine() {
+        if (step >= sequence.length) {
+          // Sequence finished, trigger the trap after 2 seconds
+          setTimeout(() => {
+            window.location.href = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+          }, 2000);
+          return;
+        }
+
+        // Create the new line of text
+        const newLine = document.createElement("div");
+        newLine.className = "status-line " + sequence[step].cssClass;
+        newLine.innerHTML = sequence[step].text;
+        
+        // Add it to the page
+        terminal.appendChild(newLine);
+        
+        // Schedule the next line
+        setTimeout(printNextLine, sequence[step].delay);
+        step++;
+      }
+
+      // Kick off the printing loop
+      printNextLine();
+    }
+  </script>
+</body>
+</html>
